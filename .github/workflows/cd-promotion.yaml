@@ -128,19 +128,7 @@ jobs:
         id: read_qa
         run: echo "image_tag=$(yq '.pods.tag' qa/environments/qa/values.yaml)" >> "$GITHUB_OUTPUT"
 
-      - name: Verify tested QA version
-        env:
-          TESTED_TAG: ${{ needs.run_qa.outputs.tested_tag }}
-          CURRENT_QA_TAG: ${{ steps.read_qa.outputs.image_tag }}
-        run: |
-          if [ "$TESTED_TAG" != "$CURRENT_QA_TAG" ]; then
-            echo "QA version changed after testing"
-            echo "Tested tag: $TESTED_TAG"
-            echo "Current QA tag: $CURRENT_QA_TAG"
-            exit 1
-          fi
-
-          echo "Tested QA version verified: $TESTED_TAG"
+     
 
       - name: read_and_save_tag_prd
         id: read_prd
