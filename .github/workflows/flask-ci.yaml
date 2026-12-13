@@ -133,14 +133,13 @@ jobs:
         run:  yq -i '.pods.tag = strenv(IMAGE_TAG)' gitops-config/environments/dev/values.yaml 
       - name: Setup Helm
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-        uses: azure/setup-helm@v4  
+        uses: azure/setup-helm@v4
+
       - name: Commit and add
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         working-directory: gitops-config
         run: |
-              
           mkdir -p systems/$DEPARTMENT/dev
-
           helm template dev-$APP_NAME charts/devops-final-exam \
             -f environments/dev/values.yaml \
             --set-string pods.tag=$IMAGE_TAG \
