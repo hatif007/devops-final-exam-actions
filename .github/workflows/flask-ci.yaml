@@ -106,10 +106,10 @@ jobs:
           image-ref: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
 
           format: 'table'
-          exit-code: '0'
+          exit-code: '1'
           ignore-unfixed: true
           vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH' 
+          severity: 'CRITICAL' 
       - name: login to docker hub
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         uses: docker/login-action@v4
