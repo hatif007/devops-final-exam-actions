@@ -8,7 +8,9 @@ on:
       - dev
 env:
   IMAGE_NAME:  hatif007/devops-final-exam
-  IMAGE_TAG:  github-${{ github.run_number }}       
+  IMAGE_TAG:  github-${{ github.run_number }}    
+  APP_NAME: flask-app
+  DEPARTMENT: digital   
 jobs:
   install:
     runs-on: ubuntu-latest
@@ -129,16 +131,28 @@ jobs:
       - name: update dev image tag nember
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         run:  yq -i '.pods.tag = strenv(IMAGE_TAG)' gitops-config/environments/dev/values.yaml 
+      - name: Setup Helm
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        uses: azure/setup-helm@v4  
       - name: Commit and add
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         working-directory: gitops-config
         run: |
+                  run: |
+          mkdir -p systems/$DEPARTMENT/dev
+
+          helm template dev-$APP_NAME charts/devops-final-exam \
+            -f environments/dev/values.yaml \
+            --set-string pods.tag=$IMAGE_TAG \
+            --set smokeTest.enabled=false \
+            > systems/$DEPARTMENT/dev/$APP_NAME.yaml
+
           git config user.name "hatif007"
           git config user.email "yoav.barel1@gmail.com"
           git add environments/dev/values.yaml
-          git commit -m "Update DEV image tag to $IMAGE_TAG"
+          git add systems/$DEPARTMENT/dev/$APP_NAME.yaml
+          git commit -m "Update DEV $APP_NAME to $IMAGE_TAG"
           git push origin main
-
     
       - name: Show-GitHub-Run-Number
         run: 'echo "Build Number: github-${{ github.run_number }}"'
