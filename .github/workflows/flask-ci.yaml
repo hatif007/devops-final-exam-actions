@@ -138,7 +138,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         working-directory: gitops-config
         run: |
-                  run: |
+              
           mkdir -p systems/$DEPARTMENT/dev
 
           helm template dev-$APP_NAME charts/devops-final-exam \
